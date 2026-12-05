@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Gamepad Keymapper",
+  "version": "1.0.0",
+  "description": "Play keyboard/mouse-only browser games with a gamepad or joystick. Maps controller buttons and sticks to keys and mouse.",
+  "permissions": ["storage", "activeTab"],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Gamepad Keymapper"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/inject.js"],
+      "world": "MAIN",
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/defaults.js", "src/bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

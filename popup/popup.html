@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Gamepad Keymapper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>🎮 Gamepad Keymapper</h1>
+    <label class="switch" title="Master on/off">
+      <input type="checkbox" id="enabled">
+      <span></span>
+    </label>
+  </header>
+
+  <section class="site">
+    <div>
+      <div class="muted">This site</div>
+      <div id="host" class="host">…</div>
+    </div>
+    <button id="siteToggle" class="btn">…</button>
+  </section>
+
+  <section id="padStatus" class="pad">Press any button on your controller…</section>
+
+  <section>
+    <h2>Console layout (GTA V)</h2>
+    <div class="row">
+      <label for="autoVehicleMode">Y / △ switches On foot ⇄ Vehicle</label>
+      <input type="checkbox" id="autoVehicleMode">
+    </div>
+    <div class="row">
+      <label for="consoleExtras">Console extras <span class="muted">(L3+R3 ability, phone, weapon wheel D-pad)</span></label>
+      <input type="checkbox" id="consoleExtras">
+    </div>
+    <p class="muted small tip">
+      Switch mode any time: hold <b>View/Touchpad</b> + D-pad <b>↑</b> on foot · <b>←</b> vehicle · <b>→</b> aircraft.
+      The Guide/PS button also toggles On foot ⇄ Vehicle.
+    </p>
+  </section>
+
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div class="row">
+      <label for="leftStick">Left stick</label>
+      <select id="leftStick"></select>
+    </div>
+    <div class="row">
+      <label for="rightStick">Right stick</label>
+      <select id="rightStick"></select>
+    </div>
+    <div class="bind head">
+      <span>Button</span><span>Press</span><span>Hold</span><span></span>
+    </div>
+    <div id="bindings"></div>
+    <p class="muted small">Click a key box, then press a key, click a mouse button or scroll.
+      <b>Hold</b> is optional: with it set, a quick tap sends <i>Press</i> and holding sends <i>Hold</i>.</p>
+  </section>
+
+  <section>
+    <h2>Camera &amp; feel</h2>
+    <div class="row">
+      <label for="sensitivity">Camera speed <b id="sensitivityVal"></b></label>
+      <input type="range" id="sensitivity" min="2" max="40" step="1">
+    </div>
+    <div class="row">
+      <label for="deadzone">Dead zone <b id="deadzoneVal"></b></label>
+      <input type="range" id="deadzone" min="0.05" max="0.4" step="0.01">
+    </div>
+    <div class="row">
+      <label for="invertY">Invert camera Y</label>
+      <input type="checkbox" id="invertY">
+    </div>
+    <div class="row">
+      <label for="showCursor">Show cursor dot in menus</label>
+      <input type="checkbox" id="showCursor">
+    </div>
+  </section>
+
+  <section class="diag">
+    <h2>Diagnostics (this tab)</h2>
+    <ul id="diag"><li class="muted">Checking…</li></ul>
+    <div class="row">
+      <label for="debugOverlay"><b>Show live debug panel on the page</b></label>
+      <input type="checkbox" id="debugOverlay">
+    </div>
+  </section>
+
+  <footer>
+    <button id="reset" class="btn ghost">Reset to console defaults</button>
+  </footer>
+
+  <script src="../src/defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

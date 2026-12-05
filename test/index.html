@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gamepad Keymapper – test page</title>
+<style>
+  body { font: 14px system-ui, sans-serif; background: #111; color: #eee; margin: 0; padding: 20px; }
+  h1 { font-size: 18px; }
+  #keys { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; margin: 10px 0; }
+  .k { background: #4ade80; color: #000; padding: 6px 10px; border-radius: 6px; font-weight: 700; }
+  #mouse { font-family: monospace; }
+  #status { background: #1b1b1b; border-radius: 8px; padding: 10px 14px; margin: 12px 0; line-height: 1.7; }
+  #status .ok { color: #4ade80; } #status .bad { color: #f87171; } #status .dim { color: #888; }
+  #raw { font-family: monospace; font-size: 12px; color: #aaa; }
+  #log { font-family: monospace; font-size: 12px; white-space: pre; height: 300px; overflow: auto; background: #1b1b1b; padding: 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+  <h1>Gamepad Keymapper test page</h1>
+  <p>Enable the extension for this site from its popup, click the page once, then use your controller.</p>
+  <div id="status">Checking…</div>
+  <div id="raw"></div>
+  <div>Keys held:</div>
+  <div id="keys"></div>
+  <div id="mouse">mouse: —</div>
+  <h3>Event log</h3>
+  <div id="log"></div>
+<script>
+  const held = new Map();
+  const keysEl = document.getElementById('keys');
+  const logEl = document.getElementById('log');
+  const mouseEl = document.getElementById('mouse');
+  let mx = 0, my = 0;
+  function render() {
+    keysEl.innerHTML = '';
+    for (const [code, key] of held) {
+      const d = document.createElement('span');
+      d.className = 'k'; d.textContent = `${code} (${key})`;
+      keysEl.appendChild(d);
+    }
+  }
+  function log(s) { logEl.textContent = s + '\n' + logEl.textContent.slice(0, 5000); }
+  addEventListener('keydown', e => { held.set(e.code, e.key); render(); log(`keydown  code=${e.code} key=${e.key} keyCode=${e.keyCode}`); e.preventDefault(); });
+  addEventListener('keyup', e => { held.delete(e.code); render(); log(`keyup    code=${e.code} key=${e.key} keyCode=${e.keyCode}`); });
+  addEventListener('mousedown', e => log(`mousedown button=${e.button}`));
+  addEventListener('mouseup', e => log(`mouseup   button=${e.button}`));
+  addEventListener('wheel', e => log(`wheel deltaY=${e.deltaY}`));
+  // ---- live self-diagnosis ----
+  const statusEl = document.getElementById('status');
+  const rawEl = document.getElementById('raw');
+  const line = (ok, text) => `<div class="${ok === null ? 'dim' : ok ? 'ok' : 'bad'}">${ok === null ? '•' : ok ? '✓' : '✗'} ${text}</div>`;
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  addEventListener('gamepadconnected', e => log(`gamepadconnected: ${e.gamepad.id}`));
+  addEventListener('gamepaddisconnected', e => log(`gamepaddisconnected: ${e.gamepad.id}`));
+  function diag() {
+    requestAnimationFrame(diag);
+    let pads = [];
+    try { pads = [...navigator.getGamepads()].filter(Boolean); } catch (e) { pads = []; }
+    const pad = pads[0];
+    const ext = typeof window.__gpkStatus === 'function' ? window.__gpkStatus() : null;
+    let html = '';
+    html += line(!!pad, pad ? `Browser gives this page a controller: ${esc(pad.id)} (${pad.mapping || 'no'} mapping)`
+      : 'Browser gives this page NO controller yet — click this page, then press a button on the controller');
+    html += line(!!ext, ext ? 'Extension script is running on this page' : 'Extension script is NOT running on this page — reload the extension, then refresh this page');
+    if (ext) {
+      html += line(ext.gotConfig, ext.gotConfig ? 'Extension settings received' : 'Extension settings NOT received');
+      html += line(ext.active, ext.active ? 'Enabled for this page' : 'NOT enabled for this page — open the popup and click "Enable here"');
+      html += line(ext.hasFocus, ext.hasFocus ? 'Page has focus' : 'Page does not have focus — click this page');
+      html += line(ext.acting, ext.acting ? 'Mapper is ACTIVE' : `Mapper idle: ${esc(ext.standDown || '…')}`);
+      html += line(ext.sent > 0, `Events sent: ${ext.sent}${ext.last ? ' (last: ' + esc(ext.last) + ')' : ''}`);
+    }
+    statusEl.innerHTML = html;
+    rawEl.textContent = pad
+      ? 'raw buttons pressed: [' + pad.buttons.map((b, i) => (b.pressed || b.value > 0.3) ? i : null).filter(i => i !== null).join(', ')
+        + ']   axes: ' + pad.axes.map(a => a.toFixed(2)).join(' ')
+      : '';
+  }
+  diag();
+  addEventListener('mousemove', e => { mx += e.movementX; my += e.movementY; mouseEl.textContent = `mouse: movement total x=${mx} y=${my}  client=(${e.clientX}, ${e.clientY})`; });
+</script>
+</body>
+</html>
