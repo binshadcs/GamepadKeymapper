@@ -1,4 +1,6 @@
+// Popup UI: site toggle, per-mode bindings editor, settings, diagnostics.
 (() => {
+  'use strict';
   const $ = (id) => document.getElementById(id);
   let settings = gpkMerge(null);
   let sites = [];
@@ -6,7 +8,7 @@
   let mode = 'foot';     // profile being edited
   let capturing = null;  // { index, field: 'b' | 'h', el }
 
-  const save = () => chrome.storage.sync.set({ gpkSettings: settings });
+  const save = () => chrome.storage.sync.set({ [GPK_STORAGE.settings]: settings });
   const prof = () => settings.profiles[mode];
 
   // --------------------------------------------------------- site toggle --
@@ -27,7 +29,7 @@
   $('siteToggle').addEventListener('click', () => {
     if (!host) return;
     sites = sites.includes(host) ? sites.filter((h) => h !== host) : [...sites, host];
-    chrome.storage.sync.set({ gpkSites: sites });
+    chrome.storage.sync.set({ [GPK_STORAGE.sites]: sites });
     renderSite();
   });
 
@@ -212,7 +214,7 @@
 
   function checkTab() {
     if (tabId == null) return;
-    chrome.tabs.sendMessage(tabId, { type: 'gpk-status' }, (res) => {
+    chrome.tabs.sendMessage(tabId, { type: GPK_STATUS_REQUEST }, (res) => {
       if (chrome.runtime.lastError || !res) {
         const isFile = tabUrl.startsWith('file:');
         renderDiag([[false, 'Extension is not running in this tab',
@@ -243,9 +245,9 @@
   }
 
   // ---------------------------------------------------------------- init --
-  chrome.storage.sync.get(['gpkSettings', 'gpkSites'], (r) => {
-    settings = gpkMerge(r.gpkSettings);
-    sites = Array.isArray(r.gpkSites) ? r.gpkSites : [];
+  chrome.storage.sync.get([GPK_STORAGE.settings, GPK_STORAGE.sites], (r) => {
+    settings = gpkMerge(r[GPK_STORAGE.settings]);
+    sites = Array.isArray(r[GPK_STORAGE.sites]) ? r[GPK_STORAGE.sites] : [];
     renderControls();
     renderProfile();
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {

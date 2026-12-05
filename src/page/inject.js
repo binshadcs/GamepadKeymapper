@@ -530,7 +530,7 @@
   }
 
   function statusReport() {
-    let pads = [];
+    let pads;
     try { pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean); } catch (err) {
       pads = [{ id: 'getGamepads() error: ' + err.message }];
     }

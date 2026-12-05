@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>e2e fixture</title></head>
+<body style="margin:0;height:100vh">
+<canvas id="c" width="500" height="300" tabindex="0"></canvas>
+<script>
+  // Records every input event the extension sends, for the e2e test to read.
+  window.__log = [];
+  for (const t of ['keydown', 'keyup']) {
+    addEventListener(t, (e) => __log.push(`${t}:${e.code}:${e.key}:${e.keyCode}:${e.shiftKey ? 'S' : ''}`));
+  }
+  for (const t of ['mousedown', 'mouseup']) addEventListener(t, (e) => __log.push(`${t}:${e.button}`));
+  addEventListener('mousemove', (e) => __log.push(`move:${e.movementX}:${e.movementY}`));
+  addEventListener('wheel', (e) => __log.push(`wheel:${e.deltaY}`));
+</script>
+</body>
+</html>

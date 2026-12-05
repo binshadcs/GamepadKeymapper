@@ -1,42 +1,6 @@
-// Shared between the popup and the isolated-world bridge content script.
+// Default settings and helpers shared by the popup and the bridge (bridge.js).
 
-const GPK_MSG = '__gamepadKeymapper__';
-
-// Standard Gamepad API button layout (Xbox names / PlayStation names).
-const GPK_BUTTONS = [
-  { i: 0, name: 'A / ✕' },
-  { i: 1, name: 'B / ◯' },
-  { i: 2, name: 'X / ▢' },
-  { i: 3, name: 'Y / △' },
-  { i: 4, name: 'LB / L1' },
-  { i: 5, name: 'RB / R1' },
-  { i: 6, name: 'LT / L2' },
-  { i: 7, name: 'RT / R2' },
-  { i: 8, name: 'View / Touchpad' },
-  { i: 9, name: 'Menu / Options' },
-  { i: 10, name: 'L3 (left stick click)' },
-  { i: 11, name: 'R3 (right stick click)' },
-  { i: 12, name: 'D-pad ↑' },
-  { i: 13, name: 'D-pad ↓' },
-  { i: 14, name: 'D-pad ←' },
-  { i: 15, name: 'D-pad →' },
-  { i: 16, name: 'Guide / PS' },
-];
-
-const GPK_MODES = [
-  { id: 'foot', label: '🚶 On foot' },
-  { id: 'vehicle', label: '🚗 Vehicle' },
-  { id: 'aircraft', label: '✈️ Aircraft' },
-];
-
-const GPK_STICK_MODES = [
-  { id: 'wasd', label: 'W A S D (move)' },
-  { id: 'vehicle', label: 'A/D steer · Shift/Ctrl lean' },
-  { id: 'aircraft', label: 'Numpad 4/6 roll · 8/5 pitch' },
-  { id: 'arrows', label: 'Arrow keys' },
-  { id: 'mouse', label: 'Mouse (camera)' },
-  { id: 'none', label: 'Nothing' },
-];
+/* exported GPK_DEFAULTS, gpkMerge, gpkHostOf */
 
 // GTA V console controls (Xbox / PlayStation), sent as the PC keyboard key
 // for the same action. Source: the official default control tables.
@@ -128,6 +92,12 @@ const GPK_DEFAULTS = {
   },
 };
 
+/**
+ * Fill in defaults for missing settings and merge saved per-mode bindings
+ * over the console layout.
+ * @param {object|null} stored settings from chrome.storage (may be from an older version)
+ * @returns {object} a complete settings object
+ */
 function gpkMerge(stored) {
   const d = JSON.parse(JSON.stringify(GPK_DEFAULTS));
   if (!stored || typeof stored !== 'object') return d;
@@ -148,6 +118,11 @@ function gpkMerge(stored) {
   return out;
 }
 
+/**
+ * The key used in the enabled-sites list for a URL.
+ * @param {string} url
+ * @returns {string} hostname, 'file://' for local files, or '' if invalid
+ */
 function gpkHostOf(url) {
   try {
     const u = new URL(url);
@@ -156,29 +131,4 @@ function gpkHostOf(url) {
   } catch {
     return '';
   }
-}
-
-const GPK_LABELS = {
-  '': '—',
-  Mouse0: 'Left Click',
-  Mouse1: 'Middle Click',
-  Mouse2: 'Right Click',
-  WheelUp: 'Wheel Up',
-  WheelDown: 'Wheel Down',
-  ShiftLeft: 'L Shift', ShiftRight: 'R Shift',
-  ControlLeft: 'L Ctrl', ControlRight: 'R Ctrl',
-  AltLeft: 'L Alt', AltRight: 'R Alt',
-  ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
-  Escape: 'Esc', CapsLock: 'Caps Lock', Backquote: '`', Minus: '-', Equal: '=',
-  BracketLeft: '[', BracketRight: ']', Backslash: '\\',
-  Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
-};
-
-function gpkLabel(binding) {
-  if (binding in GPK_LABELS) return GPK_LABELS[binding];
-  let m;
-  if ((m = /^Key([A-Z])$/.exec(binding))) return m[1];
-  if ((m = /^Digit(\d)$/.exec(binding))) return m[1];
-  if ((m = /^Numpad(.+)$/.exec(binding))) return 'Num ' + m[1];
-  return binding;
 }

@@ -65,13 +65,45 @@ Every binding can be changed in the popup, separately for each mode. Each button
 ## Troubleshooting
 
 - In the popup, turn on **Show live debug panel on the page** to see live controller state, the current mode and the events being sent.
-- `test/index.html` shows every key and mouse event the extension sends. For `file://` pages, turn on **Allow access to file URLs** in the extension's details.
+- `test/manual/index.html` shows every key and mouse event the extension sends. For `file://` pages, turn on **Allow access to file URLs** in the extension's details.
 - Simulated input cannot start pointer lock or fullscreen. Click into the game with the real mouse once.
 
-## Files
+## Project layout
 
-- `manifest.json`: extension manifest (MV3)
-- `src/inject.js`: runs in the page; reads the controller and sends key and mouse events (modes, tap/hold, combos, phone)
-- `src/bridge.js`: passes your saved settings to `inject.js` and answers the popup's diagnostics
-- `src/defaults.js`: the console layout for each mode
-- `popup/`: settings UI
+```
+manifest.json            extension manifest (MV3)
+src/
+  shared/
+    constants.js         message tag, storage keys, button / mode / stick lists
+    settings.js          console layout for each mode (defaults) + merge helpers
+  content/
+    bridge.js            isolated-world script: passes saved settings to inject.js,
+                         answers the popup's diagnostics
+  page/
+    inject.js            page-world script: reads the controller, sends key and
+                         mouse events (modes, tap/hold, combos, phone, iframes)
+  popup/
+    popup.html/.css/.js  settings UI
+    labels.js            readable key names for the bindings list
+test/
+  manual/index.html      test page: shows every event the extension sends
+  e2e/                   automated test (Playwright) of the whole console layout
+```
+
+`src/page/inject.js` runs in the page's own JavaScript world (needed to set
+`keyCode` on key events), so it cannot load `src/shared/`. It keeps its own
+copy of the message tag and mode names. Keep them in sync.
+
+## Development
+
+No build step: the folder is loaded as-is by the browser. Tooling is only for
+linting and tests.
+
+```sh
+npm install
+npx playwright install chromium   # once, for the e2e test
+npm run lint                      # ESLint (rules in eslint.config.js)
+npm test                          # loads the extension in Chromium with a fake controller
+```
+
+Set `CHROME_PATH` to run the tests with a specific Chrome / Chromium binary.

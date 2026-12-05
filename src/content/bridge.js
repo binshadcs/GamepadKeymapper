@@ -1,7 +1,9 @@
-// Isolated-world content script (top frame only).
+// Isolated-world content script (top frame only). Loaded after
+// shared/constants.js and shared/settings.js.
 // Reads settings from chrome.storage and hands them to the page-world
 // script (inject.js), which has no access to extension APIs.
 (() => {
+  'use strict';
   const host = gpkHostOf(location.href);
   let settings = gpkMerge(null);
   let sites = [];
@@ -14,17 +16,19 @@
   }
 
   try {
-    chrome.storage.sync.get(['gpkSettings', 'gpkSites'], (r) => {
-      settings = gpkMerge(r.gpkSettings);
-      sites = Array.isArray(r.gpkSites) ? r.gpkSites : [];
+    chrome.storage.sync.get([GPK_STORAGE.settings, GPK_STORAGE.sites], (r) => {
+      settings = gpkMerge(r[GPK_STORAGE.settings]);
+      sites = Array.isArray(r[GPK_STORAGE.sites]) ? r[GPK_STORAGE.sites] : [];
       loaded = true;
       push();
     });
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'sync') return;
-      if (changes.gpkSettings) settings = gpkMerge(changes.gpkSettings.newValue);
-      if (changes.gpkSites) sites = changes.gpkSites.newValue || [];
+      const changedSettings = changes[GPK_STORAGE.settings];
+      const changedSites = changes[GPK_STORAGE.sites];
+      if (changedSettings) settings = gpkMerge(changedSettings.newValue);
+      if (changedSites) sites = changedSites.newValue || [];
       push();
     });
   } catch {
@@ -48,7 +52,7 @@
 
   // Popup asks "what is happening on this page?"
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-    if (!msg || msg.type !== 'gpk-status') return;
+    if (!msg || msg.type !== GPK_STATUS_REQUEST) return;
     const base = { host, siteEnabled: sites.includes(host), masterOn: !!settings.enabled, storageLoaded: loaded };
     let done = false;
     const finish = (page) => { if (!done) { done = true; sendResponse({ ...base, page }); } };
